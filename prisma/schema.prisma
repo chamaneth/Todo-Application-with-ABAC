@@ -9,12 +9,12 @@ generator client {
 
 // Better Auth
 model User {
-  id            String    @id @default(cuid()) // Automatically creates IDs like 'clwp12...'
+  id            String    @id @default(cuid()) 
   name          String
   email         String    @unique
   emailVerified Boolean   @default(false)
   image         String?
-  role          String    @default("User") // Standard "User", "Manager", or "Admin"
+  role          String    @default("User") 
 
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -22,7 +22,6 @@ model User {
   sessions      Session[]
   accounts      Account[]
   todos         Todo[]
-
   @@map("user")
 }
 
@@ -77,7 +76,7 @@ model Todo {
   id          Int      @id @default(autoincrement())
   title       String
   description String
-  status      String   @default("draft") // "draft" | "in_progress" | "completed"
+  status      String   @default("draft") 
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt   DateTime @default(now())

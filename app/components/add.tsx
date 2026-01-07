@@ -18,14 +18,14 @@ export function AddTodo() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["todos"] });
-      setTitle(""); // Clear input after adding
+      setTitle(""); 
     },
   });
 
   return (
     <div className="flex gap-2 mb-6">
       <Input 
-        placeholder="What needs to be done?" 
+        placeholder="What's your task?" 
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />

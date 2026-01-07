@@ -1,32 +1,48 @@
-import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { headers } from "next/headers";
+import { NextResponse } from "next/server";
 
-// GET: Fetch the todos
-export async function GET() {
-  const todos = await prisma.todo.findMany({
-    orderBy: { createdAt: "desc" }, // Show newest first
-  });
-  return NextResponse.json(todos);
+export async function POST(request: Request) {
+    try {
+        const session = await auth.api.getSession({ headers: await headers() });
+        
+        if (!session) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+
+        const body = await request.json();
+
+        const newTodo = await prisma.todo.create({
+            data: {
+                title: body.title,
+                description: body.description,
+                userId: session.user.id, 
+                status: "draft",
+            },
+        });
+
+        return NextResponse.json(newTodo);
+    } catch (error) {
+        return NextResponse.json({ error: "Failed to create todo" }, { status: 500 });
+    }
 }
 
-// POST: Create a new todo
-export async function POST(req: Request) {
-  try {
-    const body = await req.json();
-    
-    // For now, we use a hardcoded user ID 1 
-    // This matches the "User" role we set up in our mock UI
-    const newTodo = await prisma.todo.create({
-      data: {
-        title: body.title,
-        description: "Task created by intern app",
-        status: "draft", // Every new todo starts as a draft
-        userId: 1,       // Hardcoded for now until Auth is added
-      },
-    });
+export async function GET() {
+    try {
+        const session = await auth.api.getSession({ headers: await headers() });
+        if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    return NextResponse.json(newTodo);
-  } catch (error) {
-    return NextResponse.json({ error: "Could not create todo" }, { status: 500 });
-  }
+        const user = session.user;
+
+        if (user.role === "Admin" || user.role === "Manager") {
+            const allTodos = await prisma.todo.findMany({ include: { user: true } });
+            return NextResponse.json(allTodos);
+        }
+
+        const myTodos = await prisma.todo.findMany({ where: { userId: user.id } });
+        return NextResponse.json(myTodos);
+    } catch (error) {
+        return NextResponse.json({ error: "Error fetching todos" }, { status: 500 });
+    }
 }

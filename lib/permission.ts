@@ -2,9 +2,8 @@
 export type UserRole = "Admin" | "Manager" | "User";
 export type TodoStatus = "draft" | "in_progress" | "completed";
 
-// Update these interfaces to use the specific types above
 interface User {
-  id: string; // Better Auth uses strings for IDs
+  id: string; 
   role: string; 
 }
 
